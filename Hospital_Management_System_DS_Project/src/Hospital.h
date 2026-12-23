@@ -2,7 +2,6 @@
 #include "PatientStore.h"
 #include "UndoStack.h"
 
-// Hospital operations = a data structure + the undo stack.
 class Hospital {
     PatientStore& store;
     UndoStack history;
@@ -10,7 +9,7 @@ public:
     explicit Hospital(PatientStore& s) : store(s) {}
 
     bool add(const Patient& p) {
-        if (store.find(p.id)) return false;          // no duplicate IDs
+        if (store.find(p.id)) return false;          
         store.insert(p);
         history.push(Action::Insert, p);
         return true;
@@ -39,7 +38,7 @@ public:
         if (!history.pop(a, p)) return false;
         if (a == Action::Insert)      store.remove(p.id, dummy);
         else if (a == Action::Update) store.update(p);
-        else                          store.insert(p);   // undo Delete or Treat
+        else                          store.insert(p); 
         return true;
     }
 };
