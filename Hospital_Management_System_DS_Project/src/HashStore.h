@@ -1,18 +1,16 @@
 #pragma once
 #include "PatientStore.h"
-
-// Structure 3: hash table keyed by patient ID, separate chaining, automatic rehash.
 class HashStore : public PatientStore {
     struct Node { Patient p; Node* next; };
     Node** buckets;
     size_t bucketCount, count;
 
-    size_t indexOf(int id, size_t m) const {        // multiplicative hashing
+    size_t indexOf(int id, size_t m) const {        
         unsigned int h = (unsigned int)id * 2654435761u;
         h ^= h >> 16;
         return h % m;
     }
-    void rehash() {                                 // keeps load factor <= 0.75
+    void rehash() {                                
         size_t m = bucketCount * 2;
         Node** bigger = new Node*[m]();
         for (size_t i = 0; i < bucketCount; i++)
@@ -46,7 +44,7 @@ public:
         buckets[i] = new Node{p, buckets[i]};
         count++;
     }
-    Patient* find(int id) override {                // average O(1)
+    Patient* find(int id) override {               
         for (Node* n = buckets[indexOf(id, bucketCount)]; n; n = n->next)
             if (n->p.id == id) return &n->p;
         return nullptr;
@@ -68,7 +66,7 @@ public:
         *old = p;
         return true;
     }
-    bool popHighest(Patient& out) override {        // no order inside a hash table: full scan
+    bool popHighest(Patient& out) override {      
         const Patient* best = nullptr;
         for (size_t i = 0; i < bucketCount; i++)
             for (Node* n = buckets[i]; n; n = n->next)
