@@ -1,8 +1,6 @@
 #pragma once
 #include "PatientStore.h"
 
-// Structure 2: five queues (one per severity), each a doubly linked list.
-// Front of a queue = patient who has waited longest.
 class LinkedQueueStore : public PatientStore {
     struct Node { Patient p; Node* prev; Node* next; };
     static const int LEVELS = 5;
@@ -10,13 +8,13 @@ class LinkedQueueStore : public PatientStore {
     Node* tail[LEVELS];
     size_t count;
 
-    Node* findNode(int id) const {                  // O(n)
+    Node* findNode(int id) const {               
         for (int q = 0; q < LEVELS; q++)
             for (Node* n = head[q]; n; n = n->next)
                 if (n->p.id == id) return n;
         return nullptr;
     }
-    void unlink(Node* n) {                          // O(1)
+    void unlink(Node* n) {                       
         int q = n->p.severity - 1;
         if (n->prev) n->prev->next = n->next; else head[q] = n->next;
         if (n->next) n->next->prev = n->prev; else tail[q] = n->prev;
@@ -37,7 +35,7 @@ public:
 
     void insert(const Patient& p) override {
         int q = p.severity - 1;
-        Node* after = tail[q];                      // newest arrival: stops at once, O(1)
+        Node* after = tail[q];                     
         while (after && higherPriority(p, after->p)) after = after->prev;
         Node* n = new Node{p, after, after ? after->next : head[q]};
         if (n->next) n->next->prev = n; else tail[q] = n;
@@ -59,10 +57,10 @@ public:
         Node* n = findNode(p.id);
         if (!n) return false;
         if (n->p.severity == p.severity && n->p.arrival == p.arrival) n->p = p;
-        else { unlink(n); insert(p); }              // move to the correct queue/place
+        else { unlink(n); insert(p); }             
         return true;
     }
-    bool popHighest(Patient& out) override {        // front of first non-empty queue: O(1)
+    bool popHighest(Patient& out) override {        
         for (int q = 0; q < LEVELS; q++)
             if (head[q]) { out = head[q]->p; unlink(head[q]); return true; }
         return false;
