@@ -7,7 +7,7 @@
 using namespace std;
 
 int readInt(const string& label, int lo, int hi) {
-    int v;
+    int v; 
     while (true) {
         cout << label;
         if (cin >> v && v >= lo && v <= hi) { cin.ignore(numeric_limits<streamsize>::max(), '\n'); return v; }
@@ -27,7 +27,7 @@ void show(const Patient& p) {
     cout << "  ID " << p.id << " | " << p.name << " | severity " << p.severity
          << " | arrival " << p.arrival << " | " << p.department << " | " << p.bed << '\n';
 }
-// Shows the 10 most urgent patients, for any structure.
+
 void showQueue(const PatientStore& s) {
     vector<Patient> top;
     int perLevel[5] = {0};
@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     cout << "Loaded " << data.size() << " records.\n";
-    if (bench) {   // --bench            (everything)  or  --bench N [structure 1-3]
+    if (bench) {   
         size_t onlyN = argc > 2 ? stoul(argv[2]) : 0;
         int onlyType = argc > 3 ? stoi(argv[3]) : 0;
         runBenchmark(data, "benchmarks/results.csv", onlyN, onlyType);
