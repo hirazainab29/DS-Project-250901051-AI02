@@ -3,7 +3,7 @@
 
 enum class Action { Insert, Delete, Update, Treat };
 
-// Our own linked stack (LIFO). It remembers how to reverse each change.
+
 class UndoStack {
     struct Node { Action action; Patient before; Node* below; };
     Node* top = nullptr;
