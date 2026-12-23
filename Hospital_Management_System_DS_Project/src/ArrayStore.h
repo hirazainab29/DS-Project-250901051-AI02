@@ -1,25 +1,23 @@
 #pragma once
 #include "PatientStore.h"
 
-// Structure 1 (baseline): our own unsorted dynamic array.
-// The undo STACK (UndoStack.h) completes the "Array + Stack" design.
 class ArrayStore : public PatientStore {
     Patient* data;
     size_t count, capacity;
 
-    void grow() {                         // double the capacity when full
+    void grow() {                         
         capacity *= 2;
         Patient* bigger = new Patient[capacity];
         for (size_t i = 0; i < count; i++) bigger[i] = data[i];
         delete[] data;
         data = bigger;
     }
-    long long indexOf(int id) const {     // linear search: O(n)
+    long long indexOf(int id) const {    
         for (size_t i = 0; i < count; i++)
             if (data[i].id == id) return (long long)i;
         return -1;
     }
-    void removeAt(size_t i) { data[i] = data[--count]; }  // move last into the gap
+    void removeAt(size_t i) { data[i] = data[--count]; } 
 
 public:
     ArrayStore() : data(new Patient[16]), count(0), capacity(16) {}
@@ -49,7 +47,7 @@ public:
         *old = p;
         return true;
     }
-    bool popHighest(Patient& out) override {   // scan everyone: O(n)
+    bool popHighest(Patient& out) override {   
         if (count == 0) return false;
         size_t best = 0;
         for (size_t i = 1; i < count; i++)
