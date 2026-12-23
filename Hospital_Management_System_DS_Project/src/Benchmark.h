@@ -27,7 +27,6 @@ inline void runBenchmark(const std::vector<Patient>& all, const std::string& out
                          size_t onlyN = 0, int onlyType = 0) {
     const int TRIALS = 3, OPS = 1000, MIXED = 10000, KINDS = 8;
     const char* opName[KINDS] = {"build", "search", "insert", "update", "delete", "schedule", "mixed", "undo"};
-    // onlyN / onlyType run one part of the test and ADD it to the CSV.
     bool fresh_file = (onlyN == 0 || onlyN == 10000) && onlyType <= 1;
     std::ofstream csv(out, fresh_file ? std::ios::trunc : std::ios::app);
     if (fresh_file) csv << "structure,n,operation,ops,median_ms,avg_us,memory_mb,peak_mb,checksum\n";
@@ -35,7 +34,6 @@ inline void runBenchmark(const std::vector<Patient>& all, const std::string& out
     for (size_t n : {10000u, 25000u, 50000u, 100000u}) {
         if (n > all.size()) break;
         if (onlyN && n != onlyN) continue;
-        // The workload is created ONCE per n, so every structure gets identical input.
         std::mt19937 rng(42);
         std::vector<int> ids;
         for (size_t i = 0; i < n; i++) ids.push_back(all[i].id);
@@ -43,8 +41,8 @@ inline void runBenchmark(const std::vector<Patient>& all, const std::string& out
         std::vector<Patient> fresh, changed;
         for (int i = 0; i < MIXED; i++) {
             Patient p = all[rng() % n];
-            p.id = 1000000 + i;                       // new unique ID
-            p.arrival = all[n - 1].arrival + i + 1;   // newest arrival
+            p.id = 1000000 + i;                  
+            p.arrival = all[n - 1].arrival + i + 1;   
             fresh.push_back(p);
         }
         for (int i = 0; i < OPS; i++) {
@@ -61,7 +59,7 @@ inline void runBenchmark(const std::vector<Patient>& all, const std::string& out
             double memory = 0, peak = 0;
             unsigned long long sum = 0;
             std::string label;
-            int trials = n >= 100000 ? 1 : TRIALS;   // 100k is slow for the linked list
+            int trials = n >= 100000 ? 1 : TRIALS;  
             for (int t = 0; t < trials; t++) {
                 sum = 0;
                 Patient x;
