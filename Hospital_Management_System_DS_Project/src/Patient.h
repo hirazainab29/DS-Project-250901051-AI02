@@ -2,7 +2,7 @@
 
 struct Patient {
     int id;
-    int severity;          
+    int severity;
     long long arrival;     
     char name[24];
     char department[16];
